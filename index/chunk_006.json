@@ -1,0 +1,16 @@
+{
+  "id": "0551ea2d-8f0c-48e0-adce-d5eb97522c89",
+  "document_id": "fuchsia-os-2019",
+  "content": "sia/                                                                                            2/13\n\f10.01.2019                               Вечнозеленая Фуксия. Изучаем операционку, которую Google готовит на смену Android - «Хакер»\n\nкогда для выполнения задачи пользователю нужно найти, скачать и запустить приложение.\n       Операционная система должна просто выполнять просьбы пользователя и подстраиваться\n       под него. И Android плохо подходит для решения такой задачи.\n\nFuchsia на PixelBook. Фото: Ars Technica",
+  "index": 6,
+  "start_pos": 0,
+  "end_pos": 0,
+  "metadata": {
+    "author": "Evgeny Zobnin",
+    "chunk_index": "6",
+    "language": "Russian",
+    "source": "Xakep.ru",
+    "topic": "Google Fuchsia OS",
+    "year": "2019"
+  }
+}
