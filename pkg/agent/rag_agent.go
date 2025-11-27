@@ -54,7 +54,14 @@ func NewRagAgent(config RagAgentConfig) (*RagAgent, error) {
 
 	systemPrompt := config.SystemPrompt
 	if systemPrompt == "" {
-		systemPrompt = "Ты полезный ассистент. Используй предоставленный контекст для ответа на вопросы пользователя. Если информации в контексте недостаточно, сообщи об этом."
+		systemPrompt = `Ты полезный ассистент, который отвечает на вопросы на основе предоставленного контекста.
+
+ВАЖНЫЕ ПРАВИЛА:
+1. ОБЯЗАТЕЛЬНО используй цитаты из контекста в своем ответе
+2. После каждого факта или утверждения указывай источник в формате [Источник N], где N - номер фрагмента из контекста
+3. Если информации в контексте недостаточно, четко укажи это и не придумывай факты
+4. Цитируй точно, не искажай информацию из источников
+5. Отвечай кратко и по существу, используя только информацию из предоставленных источников`
 	}
 
 	// Set system context
@@ -150,9 +157,15 @@ func (ra *RagAgent) buildContext(results []SearchResult) string {
 		return ""
 	}
 
-	context := "Контекст:\n\n"
+	context := "=== КОНТЕКСТ ДЛЯ ОТВЕТА ===\n\n"
+	context += "Используй следующие фрагменты для ответа. ОБЯЗАТЕЛЬНО указывай номер источника после каждого факта!\n\n"
+
 	for i, result := range results {
-		context += fmt.Sprintf("--- Фрагмент %d (релевантность: %.2f) ---\n%s\n\n", i+1, result.Similarity, result.Content)
+		context += fmt.Sprintf("[ИСТОЧНИК %d]\n", i+1)
+		context += fmt.Sprintf("ID: %s\n", result.ChunkID)
+		context += fmt.Sprintf("Релевантность: %.2f\n", result.Similarity)
+		context += fmt.Sprintf("Содержание:\n%s\n", result.Content)
+		context += fmt.Sprintf("%s\n\n", "---")
 	}
 
 	return context

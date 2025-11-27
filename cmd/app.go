@@ -189,17 +189,28 @@ func main() {
 			continue
 		}
 
-		// Display search results
-		fmt.Printf("\nНайдено фрагментов: %d\n", len(searchResults))
-		for i, result := range searchResults {
-			fmt.Printf("  %d. Релевантность: %.2f (ID: %s)\n", i+1, result.Similarity, result.ChunkID)
-		}
-
 		// Display the answer
-		fmt.Println("\n" + strings.Repeat("-", 60))
-		fmt.Println("Ответ:")
-		fmt.Println(strings.Repeat("-", 60))
+		fmt.Println("\n" + strings.Repeat("=", 60))
+		fmt.Println("ОТВЕТ:")
+		fmt.Println(strings.Repeat("=", 60))
 		fmt.Println(answer)
+		fmt.Println(strings.Repeat("=", 60))
+
+		// Display source references
+		fmt.Printf("\n📚 ИСПОЛЬЗОВАННЫЕ ИСТОЧНИКИ (%d найдено):\n", len(searchResults))
+		fmt.Println(strings.Repeat("-", 60))
+		for i, result := range searchResults {
+			fmt.Printf("\n[Источник %d]\n", i+1)
+			fmt.Printf("  ID: %s\n", result.ChunkID)
+			fmt.Printf("  Релевантность: %.2f\n", result.Similarity)
+
+			// Show first 150 characters of content
+			preview := result.Content
+			if len(preview) > 150 {
+				preview = preview[:150] + "..."
+			}
+			fmt.Printf("  Превью: %s\n", strings.ReplaceAll(preview, "\n", " "))
+		}
 		fmt.Println(strings.Repeat("-", 60) + "\n")
 	}
 
