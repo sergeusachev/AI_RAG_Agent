@@ -10,11 +10,13 @@ import (
 
 // RagAgent orchestrates RAG search with GigaChat to answer questions
 type RagAgent struct {
-	vectorIndex     *index.VectorIndex
-	ollamaClient    *embeddings.OllamaClient
-	gigaChatAgent   *gigachat.Agent
-	topK            int
-	systemPrompt    string
+	vectorIndex        *index.VectorIndex
+	ollamaClient       *embeddings.OllamaClient
+	gigaChatAgent      *gigachat.Agent
+	topK               int
+	systemPrompt       string
+	similarityThreshold float64
+	thresholdEnabled   bool
 }
 
 // RagAgentConfig holds configuration for RagAgent
@@ -59,11 +61,13 @@ func NewRagAgent(config RagAgentConfig) (*RagAgent, error) {
 	gigaChatAgent.SetContext(systemPrompt)
 
 	return &RagAgent{
-		vectorIndex:   vectorIndex,
-		ollamaClient:  ollamaClient,
-		gigaChatAgent: gigaChatAgent,
-		topK:          topK,
-		systemPrompt:  systemPrompt,
+		vectorIndex:        vectorIndex,
+		ollamaClient:       ollamaClient,
+		gigaChatAgent:      gigaChatAgent,
+		topK:               topK,
+		systemPrompt:       systemPrompt,
+		similarityThreshold: 0.77,
+		thresholdEnabled:   true,
 	}, nil
 }
 
@@ -119,8 +123,14 @@ func (ra *RagAgent) Ask(question string) (string, []SearchResult, error) {
 		return "", nil, fmt.Errorf("failed to search: %w", err)
 	}
 
-	// Build context from search results
-	context := ra.buildContext(searchResults)
+	// Apply similarity threshold filter if enabled
+	filteredResults := searchResults
+	if ra.thresholdEnabled {
+		filteredResults = ra.filterByThreshold(searchResults)
+	}
+
+	// Build context from filtered results
+	context := ra.buildContext(filteredResults)
 
 	// Create the full prompt with context
 	prompt := ra.buildPrompt(context, question)
@@ -160,4 +170,42 @@ func (ra *RagAgent) buildPrompt(context, question string) string {
 // GetIndexStats returns statistics about the loaded index
 func (ra *RagAgent) GetIndexStats() map[string]interface{} {
 	return ra.vectorIndex.GetStats()
+}
+
+// filterByThreshold filters search results by similarity threshold
+func (ra *RagAgent) filterByThreshold(results []SearchResult) []SearchResult {
+	filtered := make([]SearchResult, 0, len(results))
+	for _, result := range results {
+		if result.Similarity >= ra.similarityThreshold {
+			filtered = append(filtered, result)
+		}
+	}
+	return filtered
+}
+
+// SetThreshold sets the similarity threshold value
+func (ra *RagAgent) SetThreshold(threshold float64) {
+	if threshold >= 0 && threshold <= 1 {
+		ra.similarityThreshold = threshold
+	}
+}
+
+// GetThreshold returns the current similarity threshold
+func (ra *RagAgent) GetThreshold() float64 {
+	return ra.similarityThreshold
+}
+
+// EnableThreshold enables similarity threshold filtering
+func (ra *RagAgent) EnableThreshold() {
+	ra.thresholdEnabled = true
+}
+
+// DisableThreshold disables similarity threshold filtering
+func (ra *RagAgent) DisableThreshold() {
+	ra.thresholdEnabled = false
+}
+
+// IsThresholdEnabled returns whether threshold filtering is enabled
+func (ra *RagAgent) IsThresholdEnabled() bool {
+	return ra.thresholdEnabled
 }
